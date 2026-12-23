@@ -90,7 +90,7 @@ function render(){renderGrades();renderFilters();renderResources();renderCurricu
 $("search").addEventListener("input",renderResources);render();
 
 // CẤU HÌNH THỐNG KÊ: dán URL Web app /exec của BẢNG THỐNG KÊ RIÊNG vào chuỗi dưới đây.
-const TRACK_URL = "";
+const TRACK_URL = "https://script.google.com/macros/s/AKfycbz_hYj7qQujx_ry7yfhK47H2Wn59bRnKdngyoDbVzfXLOMe6zvHITyh-FbCVv65gIkdzg/exec";
 const connected=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(TRACK_URL);
 let optedOut=false;
 try{optedOut=localStorage.getItem("geoStatsOptout")==="1"}catch(e){}
