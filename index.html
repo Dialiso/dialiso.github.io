@@ -24,16 +24,25 @@
 .geo-teacher{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .geo-teacher p{color:var(--muted);font-size:14px;margin:4px 0}
 @media(max-width:750px){.geo-counts{gap:6px}.geo-counter{padding:12px 6px}.geo-counter span{font-size:11px}}
-/* Khu vực riêng của hệ thống ôn luyện */
-.learning-hub{display:flex;align-items:center;justify-content:space-between;gap:26px;background:#fff;border:1px solid var(--line);border-left:5px solid #69578a;border-radius:18px;padding:25px 27px;box-shadow:0 4px 16px #143d450d}
-.learning-main{display:flex;align-items:flex-start;gap:18px;flex:1;min-width:0}
-.learning-icon{display:grid;place-items:center;flex:0 0 60px;height:60px;border-radius:16px;background:#efeaf7;color:#69578a;font-size:29px}
-.learning-hub h3{margin:0 0 7px;font-size:21px;line-height:1.3}
-.learning-hub p{color:var(--muted);margin:0 0 7px;font-size:15px}
-.learning-hub .learning-note{font-size:13px;margin:0}
-.learning-hub .btn{flex-shrink:0;max-width:100%;text-align:center}
-@media(max-width:850px){.learning-hub{flex-direction:column;align-items:flex-start;gap:17px}.learning-hub .btn{align-self:flex-start}}
-@media(max-width:560px){.learning-hub{padding:19px 16px;gap:16px}.learning-main{gap:12px}.learning-icon{flex-basis:44px;height:44px;font-size:23px}.learning-hub h3{font-size:18px}.learning-hub .btn{width:100%;font-size:14px}}
+/* Ba tiện ích cuối trang: cùng chiều cao, 3 cột trên máy tính. */
+.hub-utilities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px;align-items:stretch}
+.hub-utilities .utility-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:20px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--utility-color,#087e79);border-radius:18px;box-shadow:0 4px 16px #143d450d;scroll-margin-top:18px}
+.utility-icon{display:grid;place-items:center;width:49px;height:49px;border-radius:13px;background:var(--utility-tint,#e8f5f0);font-size:26px;margin-bottom:3px}
+.hub-utilities h2{font-size:20px;line-height:1.25;margin:0}
+.hub-utilities p{font-size:14px;color:var(--muted);margin:0}
+.hub-utilities .utility-note{font-size:12px;color:var(--muted)}
+.hub-utilities .utility-spacer{flex:1;min-height:6px}
+.hub-utilities .btn{align-self:stretch;font-size:14px;text-align:center;margin-top:4px;min-height:45px}
+.hub-utilities .btn[hidden],.utility-card [hidden]{display:none!important}
+.portal-privacy{margin-top:14px;padding:12px 16px;font-size:13px}
+.portal-privacy .privacy-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.portal-privacy .privacy-row p{margin:2px 0 0}
+.portal-privacy details{margin-top:8px}
+.portal-privacy summary{color:var(--teal);cursor:pointer;font-size:13px;font-weight:650}
+.portal-privacy label{font-size:13px;align-items:flex-start}
+.portal-privacy input{flex-shrink:0;margin-top:2px}
+@media(max-width:860px){.hub-utilities{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-utilities .utility-card:last-child{grid-column:1/-1}}
+@media(max-width:590px){.hub-utilities{grid-template-columns:1fr;margin-top:24px;gap:12px}.hub-utilities .utility-card{padding:17px}.hub-utilities .utility-card:last-child{grid-column:auto}.portal-privacy .privacy-row{align-items:flex-start;gap:8px}}
 </style>
 </head><body>
 <header><div class="wrap head"><a class="brand" href="#home"><span class="mark" aria-hidden="true">🌐</span><span><strong>GEO Digital Hub</strong><small>Cổng học liệu số Địa lí THCS – TH&amp;THCS Thanh Đàm</small></span></a><nav aria-label="Điều hướng"><a href="#canhdep">Khám phá</a><a href="#khoi">Khối lớp</a><a href="#hoclieu">Học liệu</a><a href="#onluyen">Ôn luyện</a><a href="#huongdan">Hướng dẫn</a><a href="#thongke">Góc giáo viên</a></nav></div></header>
@@ -54,20 +63,41 @@
 </div></section>
 <section id="khoi"><h2>Chọn khối lớp</h2><p class="sub">Tìm học liệu phù hợp với lớp của em.</p><div class="grade-grid" id="grades"></div></section>
 <section id="hoclieu"><h2 id="resourceTitle">Học liệu Địa lí 8</h2><p class="sub" id="resourceDesc">Các sản phẩm học tập đang có sẵn.</p><div class="bar"><div class="filters" id="filters" aria-label="Lọc học liệu"></div><input type="search" id="search" placeholder="Tìm tên học liệu..." aria-label="Tìm tên học liệu"></div><div class="resource-grid" id="resources" aria-live="polite"></div></section>
-<section id="curriculum"><h2>Chương trình Địa lí 8</h2><p class="sub">Kết nối tri thức với cuộc sống · 12 bài học và 2 chủ đề chung. Chọn bài để xem học liệu; số trang theo SGK bạn đang sử dụng.</p><div id="chapters" class="curriculum"></div><div id="lessonPanel" hidden aria-live="polite"></div></section><section id="onluyen" aria-labelledby="onluyenTitle">
-<h2 id="onluyenTitle">Ôn luyện và kiểm tra</h2>
-<div class="learning-hub">
-  <div class="learning-main"><div class="learning-icon" aria-hidden="true">🧭</div><div>
-    <h3>GEO Learning Hub – Địa lí 8</h3>
-    <p>Tiếp tục ôn luyện, làm bài kiểm tra và sử dụng hồ sơ học tập trên hệ thống GEO hiện có.</p>
-    <p class="learning-note">Đã từng học trên hệ thống này? Em hãy sử dụng cách truy cập quen thuộc để tiếp tục học với hồ sơ cũ.</p>
-  </div></div>
-  <a id="learningHubLink" class="btn" data-track="geo-learning-hub" href="https://script.google.com/macros/s/AKfycbwcin8ix1hY26lV2hQXIjBW9x59qUC3Ta2oEzbI87DjZM9_jXyNOUqid9mrfhMYocSf6g/exec" target="_blank" rel="noopener noreferrer">Vào hệ thống ôn luyện và kiểm tra ↗</a>
+<section id="curriculum"><h2>Chương trình Địa lí 8</h2><p class="sub">Kết nối tri thức với cuộc sống · 12 bài học và 2 chủ đề chung. Chọn bài để xem học liệu; số trang theo SGK bạn đang sử dụng.</p><div id="chapters" class="curriculum"></div><div id="lessonPanel" hidden aria-live="polite"></div></section><div class="hub-utilities" aria-label="Tiện ích học tập">
+<section id="onluyen" class="utility-card" aria-labelledby="onluyenTitle" style="--utility-color:#69578a;--utility-tint:#efeaf7">
+  <div class="utility-icon" aria-hidden="true">🧭</div>
+  <h2 id="onluyenTitle">Ôn luyện và kiểm tra</h2>
+  <p><strong>GEO Learning Hub – Địa lí 8</strong></p>
+  <p>Ôn tập, làm bài kiểm tra và tiếp tục sử dụng hồ sơ học tập hiện có.</p>
+  <p class="utility-note">Đã có hồ sơ? Hãy dùng cách truy cập quen thuộc.</p>
+  <div class="utility-spacer"></div>
+  <a id="learningHubLink" class="btn" data-track="geo-learning-hub" href="https://script.google.com/macros/s/AKfycbwcin8ix1hY26lV2hQXIjBW9x59qUC3Ta2oEzbI87DjZM9_jXyNOUqid9mrfhMYocSf6g/exec" target="_blank" rel="noopener noreferrer">Vào hệ thống ôn luyện ↗</a>
+</section>
+<section id="huongdan" class="utility-card" aria-labelledby="guideTitle" style="--utility-color:#237b9c;--utility-tint:#e3f1fa">
+  <div class="utility-icon" aria-hidden="true">💡</div>
+  <h2 id="guideTitle">Hướng dẫn học tập</h2>
+  <p>Chọn bài, khám phá kiến thức, thực hành và tự kiểm tra.</p>
+  <p class="utility-note">Nếu chưa nhận được hồ sơ cũ, em hãy báo giáo viên để được hỗ trợ.</p>
+  <div class="utility-spacer"></div>
+  <a class="btn secondary" href="#hoclieu">Chọn bài học →</a>
+</section>
+<section id="thongke" class="utility-card" aria-labelledby="geoTitle" style="--utility-color:#087e79;--utility-tint:#e8f5f0">
+  <div class="utility-icon" aria-hidden="true">🔒</div>
+  <h2 id="geoTitle">Góc giáo viên</h2>
+  <p>Xem biểu đồ thống kê và lượt mở từng học liệu.</p>
+  <p class="utility-note">Chỉ tài khoản giáo viên được cấp quyền mới truy cập.</p>
+  <p id="teacherPending">Đang thiết lập đường dẫn Dashboard riêng.</p>
+  <div class="utility-spacer"></div>
+  <a id="teacherLink" class="btn" hidden target="_blank" rel="noopener noreferrer">Mở Dashboard giáo viên ↗</a>
+</section>
 </div>
-</section><section id="huongdan"><h2>Hướng dẫn học tập</h2><div class="notice"><span style="font-size:27px" aria-hidden="true">💡</span><div><strong>Em nên học như thế nào?</strong><p>Chọn bài trong kho học liệu, tìm hiểu kiến thức, thực hành và tự kiểm tra. Khi cần ôn luyện hoặc làm bài kiểm tra trên hệ thống GEO hiện có, hãy vào mục <a class="textlink" href="#onluyen">Ôn luyện và kiểm tra</a>. Nếu trình duyệt chưa nhận hồ sơ cũ, em hãy báo giáo viên để được hỗ trợ.</p></div></div><div class="privacy"><strong>Thống kê truy cập</strong><p id="trackStatus">Thống kê chưa được kết nối. Em vẫn học bình thường, không cần đăng nhập cổng học liệu.</p><p>Khi được kết nối, cổng chỉ ghi lượt mở trang chủ và lượt bấm mở học liệu. Bảng thống kê không lưu họ tên, mã học sinh, địa chỉ IP hay điểm số. Đây không phải dữ liệu điểm danh hoặc kết quả học tập.</p><label><input id="optout" type="checkbox"> Không gửi thống kê truy cập từ trình duyệt này</label></div></section>
-
-<section id="thongke" aria-labelledby="geoTitle">
-<h2 id="geoTitle">Góc giáo viên</h2><div class="geo-teacher"><div><strong>🔒 Khu vực quản lý riêng</strong><p>Biểu đồ chi tiết chỉ dành cho giáo viên có quyền. Học sinh tiếp tục học tự do.</p><p id="teacherPending">Đang thiết lập đường dẫn Dashboard riêng.</p></div><a id="teacherLink" class="btn" hidden target="_blank" rel="noopener noreferrer">Mở Dashboard giáo viên ↗</a></div></section>
+<div class="privacy portal-privacy" aria-label="Thông tin và lựa chọn thống kê">
+  <div class="privacy-row">
+    <div><strong>Thống kê truy cập</strong><p id="trackStatus">Thống kê chưa được kết nối. Em vẫn học bình thường, không cần đăng nhập cổng học liệu.</p></div>
+    <label><input id="optout" type="checkbox"> Không gửi thống kê từ trình duyệt này</label>
+  </div>
+  <details><summary>Tìm hiểu về dữ liệu thống kê</summary><p>Cổng chỉ ghi lượt mở trang chủ và lượt bấm mở học liệu. Bảng thống kê không lưu họ tên, mã học sinh, địa chỉ IP hay điểm số. Đây không phải dữ liệu điểm danh hoặc kết quả học tập.</p></details>
+</div>
 </main>
 <footer><div class="wrap foot"><div><strong>GEO Digital Hub</strong><br>Cổng học liệu số Địa lí THCS – TH&amp;THCS Thanh Đàm</div><div class="credits">Ảnh từ Wikimedia Commons (hiển thị cắt khung):<br><a href="https://commons.wikimedia.org/wiki/File:Limmong1.jpg" target="_blank" rel="noopener">Lìm Mông</a> – jihadv · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_panorama.jpg" target="_blank" rel="noopener">Vịnh Hạ Long</a> – FLASHPACKER TRAVELGUIDE · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Trang_An_Landscape_Complex,_Ninh_Binh_Province,_Vietnam,_20240202_1433_5283.jpg" target="_blank" rel="noopener">Tràng An</a> – Jakub Hałun · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div></div></footer>
 <script>
