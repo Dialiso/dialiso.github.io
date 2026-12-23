@@ -24,9 +24,19 @@
 .geo-teacher{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .geo-teacher p{color:var(--muted);font-size:14px;margin:4px 0}
 @media(max-width:750px){.geo-counts{gap:6px}.geo-counter{padding:12px 6px}.geo-counter span{font-size:11px}}
+/* Khu vực riêng của hệ thống ôn luyện */
+.learning-hub{display:flex;align-items:center;justify-content:space-between;gap:26px;background:#fff;border:1px solid var(--line);border-left:5px solid #69578a;border-radius:18px;padding:25px 27px;box-shadow:0 4px 16px #143d450d}
+.learning-main{display:flex;align-items:flex-start;gap:18px;flex:1;min-width:0}
+.learning-icon{display:grid;place-items:center;flex:0 0 60px;height:60px;border-radius:16px;background:#efeaf7;color:#69578a;font-size:29px}
+.learning-hub h3{margin:0 0 7px;font-size:21px;line-height:1.3}
+.learning-hub p{color:var(--muted);margin:0 0 7px;font-size:15px}
+.learning-hub .learning-note{font-size:13px;margin:0}
+.learning-hub .btn{flex-shrink:0;max-width:100%;text-align:center}
+@media(max-width:850px){.learning-hub{flex-direction:column;align-items:flex-start;gap:17px}.learning-hub .btn{align-self:flex-start}}
+@media(max-width:560px){.learning-hub{padding:19px 16px;gap:16px}.learning-main{gap:12px}.learning-icon{flex-basis:44px;height:44px;font-size:23px}.learning-hub h3{font-size:18px}.learning-hub .btn{width:100%;font-size:14px}}
 </style>
 </head><body>
-<header><div class="wrap head"><a class="brand" href="#home"><span class="mark" aria-hidden="true">🌐</span><span><strong>GEO Digital Hub</strong><small>Cổng học liệu số Địa lí THCS – TH&amp;THCS Thanh Đàm</small></span></a><nav aria-label="Điều hướng"><a href="#canhdep">Khám phá</a><a href="#khoi">Khối lớp</a><a href="#hoclieu">Học liệu</a><a href="#huongdan">Hướng dẫn</a><a href="#thongke">Góc giáo viên</a></nav></div></header>
+<header><div class="wrap head"><a class="brand" href="#home"><span class="mark" aria-hidden="true">🌐</span><span><strong>GEO Digital Hub</strong><small>Cổng học liệu số Địa lí THCS – TH&amp;THCS Thanh Đàm</small></span></a><nav aria-label="Điều hướng"><a href="#canhdep">Khám phá</a><a href="#khoi">Khối lớp</a><a href="#hoclieu">Học liệu</a><a href="#onluyen">Ôn luyện</a><a href="#huongdan">Hướng dẫn</a><a href="#thongke">Góc giáo viên</a></nav></div></header>
 <main class="wrap" id="home">
 <div class="hero"><img class="hero-photo" id="heroPhoto" alt="" fetchpriority="high"><div class="hero-copy"><div class="eyebrow">Địa lí • Khám phá • Học tập</div><h1>Việt Nam,<br><em>đẹp từ bài học.</em></h1><p>Từ những ruộng bậc thang miền núi đến biển đảo quê hương, cùng khám phá thiên nhiên và con người Việt Nam qua từng bài học Địa lí.</p><div class="hero-actions"><a class="btn" href="#hoclieu" id="start8">Khám phá Địa lí 8 →</a><a class="btn ghost" href="#khoi">Chọn khối lớp</a></div></div><div class="hero-bottom"><span id="heroCaption" class="hero-caption">📍 Thung lũng Lìm Mông – Mù Cang Chải</span><div class="hero-dots" aria-label="Chọn ảnh phong cảnh"><button type="button" aria-label="Mù Cang Chải" aria-pressed="true" data-slide="0">1</button><button type="button" aria-label="Vịnh Hạ Long" aria-pressed="false" data-slide="1">2</button><button type="button" aria-label="Tràng An" aria-pressed="false" data-slide="2">3</button></div></div></div>
 <div class="facts" aria-label="Kho học liệu Địa lí 8"><div><strong>12</strong><span>Bài học Địa lí 8</span></div><div><strong>2</strong><span>Chủ đề chung</span></div><div><strong>420</strong><span>Câu hỏi tự kiểm tra</span></div></div>
@@ -44,7 +54,17 @@
 </div></section>
 <section id="khoi"><h2>Chọn khối lớp</h2><p class="sub">Tìm học liệu phù hợp với lớp của em.</p><div class="grade-grid" id="grades"></div></section>
 <section id="hoclieu"><h2 id="resourceTitle">Học liệu Địa lí 8</h2><p class="sub" id="resourceDesc">Các sản phẩm học tập đang có sẵn.</p><div class="bar"><div class="filters" id="filters" aria-label="Lọc học liệu"></div><input type="search" id="search" placeholder="Tìm tên học liệu..." aria-label="Tìm tên học liệu"></div><div class="resource-grid" id="resources" aria-live="polite"></div></section>
-<section id="curriculum"><h2>Chương trình Địa lí 8</h2><p class="sub">Kết nối tri thức với cuộc sống · 12 bài học và 2 chủ đề chung. Chọn bài để xem học liệu; số trang theo SGK bạn đang sử dụng.</p><div id="chapters" class="curriculum"></div><div id="lessonPanel" hidden aria-live="polite"></div></section><section id="huongdan"><h2>Hướng dẫn học tập</h2><div class="notice"><span style="font-size:27px" aria-hidden="true">💡</span><div><strong>Đã học trên GEO Learning Hub?</strong><p>Em vẫn sử dụng đường dẫn học tập cũ hoặc mở GEO Learning Hub từ cổng này. Cổng học liệu không tạo thêm tài khoản và không thay đổi kết quả đã lưu. Nếu trình duyệt chưa nhận hồ sơ cũ, hãy sử dụng cách truy cập quen thuộc và báo giáo viên khi cần hỗ trợ.</p></div></div><div class="privacy"><strong>Thống kê truy cập</strong><p id="trackStatus">Thống kê chưa được kết nối. Em vẫn học bình thường, không cần đăng nhập cổng học liệu.</p><p>Khi được kết nối, cổng chỉ ghi lượt mở trang chủ và lượt bấm mở học liệu. Bảng thống kê không lưu họ tên, mã học sinh, địa chỉ IP hay điểm số. Đây không phải dữ liệu điểm danh hoặc kết quả học tập.</p><label><input id="optout" type="checkbox"> Không gửi thống kê truy cập từ trình duyệt này</label></div></section>
+<section id="curriculum"><h2>Chương trình Địa lí 8</h2><p class="sub">Kết nối tri thức với cuộc sống · 12 bài học và 2 chủ đề chung. Chọn bài để xem học liệu; số trang theo SGK bạn đang sử dụng.</p><div id="chapters" class="curriculum"></div><div id="lessonPanel" hidden aria-live="polite"></div></section><section id="onluyen" aria-labelledby="onluyenTitle">
+<h2 id="onluyenTitle">Ôn luyện và kiểm tra</h2>
+<div class="learning-hub">
+  <div class="learning-main"><div class="learning-icon" aria-hidden="true">🧭</div><div>
+    <h3>GEO Learning Hub – Địa lí 8</h3>
+    <p>Tiếp tục ôn luyện, làm bài kiểm tra và sử dụng hồ sơ học tập trên hệ thống GEO hiện có.</p>
+    <p class="learning-note">Đã từng học trên hệ thống này? Em hãy sử dụng cách truy cập quen thuộc để tiếp tục học với hồ sơ cũ.</p>
+  </div></div>
+  <a id="learningHubLink" class="btn" data-track="geo-learning-hub" href="https://script.google.com/macros/s/AKfycbwcin8ix1hY26lV2hQXIjBW9x59qUC3Ta2oEzbI87DjZM9_jXyNOUqid9mrfhMYocSf6g/exec" target="_blank" rel="noopener noreferrer">Vào hệ thống ôn luyện và kiểm tra ↗</a>
+</div>
+</section><section id="huongdan"><h2>Hướng dẫn học tập</h2><div class="notice"><span style="font-size:27px" aria-hidden="true">💡</span><div><strong>Em nên học như thế nào?</strong><p>Chọn bài trong kho học liệu, tìm hiểu kiến thức, thực hành và tự kiểm tra. Khi cần ôn luyện hoặc làm bài kiểm tra trên hệ thống GEO hiện có, hãy vào mục <a class="textlink" href="#onluyen">Ôn luyện và kiểm tra</a>. Nếu trình duyệt chưa nhận hồ sơ cũ, em hãy báo giáo viên để được hỗ trợ.</p></div></div><div class="privacy"><strong>Thống kê truy cập</strong><p id="trackStatus">Thống kê chưa được kết nối. Em vẫn học bình thường, không cần đăng nhập cổng học liệu.</p><p>Khi được kết nối, cổng chỉ ghi lượt mở trang chủ và lượt bấm mở học liệu. Bảng thống kê không lưu họ tên, mã học sinh, địa chỉ IP hay điểm số. Đây không phải dữ liệu điểm danh hoặc kết quả học tập.</p><label><input id="optout" type="checkbox"> Không gửi thống kê truy cập từ trình duyệt này</label></div></section>
 
 <section id="thongke" aria-labelledby="geoTitle">
 <h2 id="geoTitle">Góc giáo viên</h2><div class="geo-teacher"><div><strong>🔒 Khu vực quản lý riêng</strong><p>Biểu đồ chi tiết chỉ dành cho giáo viên có quyền. Học sinh tiếp tục học tự do.</p><p id="teacherPending">Đang thiết lập đường dẫn Dashboard riêng.</p></div><a id="teacherLink" class="btn" hidden target="_blank" rel="noopener noreferrer">Mở Dashboard giáo viên ↗</a></div></section>
@@ -68,10 +88,9 @@ const resources=[
  {grade:8,lesson:12,type:"Bài giảng",name:"Bài 12 – Môi trường và tài nguyên biển đảo Việt Nam",description:"9 trang trình chiếu, hình SGK, dữ liệu thủy sản, tình huống bảo vệ biển, 4 trò chơi và 30 câu hỏi tự kiểm tra.",icon:"🐠",url:"bai-12-v1.html"},
  {grade:8,lesson:"cd1",type:"Bài giảng",name:"Chủ đề chung 1 – Văn minh châu thổ sông Hồng và sông Cửu Long",description:"9 trang trình chiếu, tư liệu lịch sử, so sánh dòng chảy hai sông, 4 trò chơi và 30 câu hỏi tự kiểm tra.",icon:"🏞️",url:"chu-de-chung-1-v1.html"},
  {grade:8,lesson:"cd2",type:"Bài giảng",name:"Chủ đề chung 2 – Bảo vệ chủ quyền, các quyền và lợi ích hợp pháp của Việt Nam ở Biển Đông",description:"9 trang trình chiếu, bản đồ và tư liệu lịch sử, dòng thời gian, 4 trò chơi và 30 câu hỏi tự kiểm tra.",icon:"⚓",url:"chu-de-chung-2-v1.html"},
- {grade:8,type:"Hệ thống học tập",name:"GEO Learning Hub – Địa lí 8",description:"Tiếp tục học tập, ôn luyện và kiểm tra trên hệ thống GEO hiện tại.",icon:"🧭",url:"https://script.google.com/macros/s/AKfycbwcin8ix1hY26lV2hQXIjBW9x59qUC3Ta2oEzbI87DjZM9_jXyNOUqid9mrfhMYocSf6g/exec"}
 ];
 const gradeData=[{num:6,label:"Địa lí 6"},{num:7,label:"Địa lí 7"},{num:8,label:"Địa lí 8"},{num:9,label:"Địa lí 9"}];
-const types=["Tất cả","Hệ thống học tập","Bài giảng","Trò chơi","Video","Bản đồ","Kiểm tra","Tài liệu"];
+const types=["Tất cả","Bài giảng","Trò chơi","Video","Bản đồ","Kiểm tra","Tài liệu"];
 let grade=8,type="Tất cả";const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
 function renderGrades(){$("grades").replaceChildren();gradeData.forEach(g=>{let b=make("button","grade"+(g.num===grade?" active":""));b.type="button";b.setAttribute("aria-pressed",g.num===grade);let count=resources.filter(r=>r.grade===g.num).length;b.append(make("span","gnum",String(g.num)),make("strong","",g.label),make("small","",count?count+" học liệu hiện có":"Đang chuẩn bị học liệu"),make("span","arrow","↗"));b.onclick=()=>{grade=g.num;type="Tất cả";$("search").value="";render();$("hoclieu").scrollIntoView({block:"start"});};$("grades").append(b)})}
@@ -100,7 +119,7 @@ function renderCurriculum(){
         panel.append(make("h3","",lessonLabel(id)+". "+name),make("p","small","SGK – trang "+page));
         const list=resources.filter(x=>x.grade===8&&x.lesson===id);
         if(list.length){const grid=make("div","resource-grid");list.forEach(x=>{const a=make("article","resource");const link=make("a","btn","Mở học liệu ↗");link.href=x.url;link.dataset.track=x.url;link.target="_blank";link.rel="noopener noreferrer";a.append(make("span","tag",x.type),make("h3","",x.name),make("p","",x.description),link);grid.append(a)});panel.append(grid)}
-        else{panel.append(make("p","sub","Học liệu riêng của bài này chưa được bổ sung. Em vẫn có thể truy cập GEO Learning Hub ở mục học liệu phía trên."))}
+        else{panel.append(make("p","sub","Học liệu riêng của bài này chưa được bổ sung. Em vẫn có thể truy cập GEO Learning Hub ở mục Ôn luyện và kiểm tra."))}
         panel.scrollIntoView({block:"nearest"});
       };
       r.append(b,make("span","page-num","Trang "+page));d.append(r)
@@ -124,7 +143,7 @@ function track(event,lesson=""){
  if(!connected||optedOut)return;
  try{fetch(TRACK_URL,{method:"POST",mode:"no-cors",credentials:"omit",keepalive:true,headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({event,lesson})}).catch(()=>{})}catch(e){}
 }
-function trackLink(e){const a=e.target.closest?.("a[data-track]");if(!a)return;const url=a.dataset.track;const r=resources.find(x=>x.url===url);if(r)track("lesson",r.lesson?url:"geo-learning-hub")}
+function trackLink(e){const a=e.target.closest?.("a[data-track]");if(!a)return;const url=a.dataset.track;const r=resources.find(x=>x.url===url);if(url==="geo-learning-hub"&&a.id==="learningHubLink"){track("lesson","geo-learning-hub");return}if(r)track("lesson",r.lesson?url:"geo-learning-hub")}
 document.addEventListener("click",trackLink);document.addEventListener("auxclick",e=>{if(e.button===1)trackLink(e)});
 track("home");
 const scenes=[...document.querySelectorAll(".scenic img")];
