@@ -135,7 +135,7 @@ showScene(0);
 $("start8").addEventListener("click",()=>{grade=8;type="Tất cả";$("search").value="";render()});
 
 // GEO Analytics V3: chỉ đọc ba bộ đếm công khai.
-const TEACHER_URL = "";
+const TEACHER_URL = "https://script.google.com/macros/s/AKfycbzhumJti6p5uLyVo-C_5MKW4dp5kgKDyygEBmXfEZfiuYTSLHBtOT6r2n1fJS9cBX-4RQ/exec";
 if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(TEACHER_URL)){
   $("teacherPending").hidden=true;$("teacherLink").href=TEACHER_URL;$("teacherLink").hidden=false;
 } else {$("teacherLink").style.display="none";}
