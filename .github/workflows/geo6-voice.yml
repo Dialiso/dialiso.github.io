@@ -1,0 +1,155 @@
+name: GEO 6 - Tao giong doc mien phi
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'Che do: thu_giong truoc, tao_toan_bo sau khi da chon giong'
+        type: choice
+        options:
+          - thu_giong
+          - tao_toan_bo
+        default: thu_giong
+        required: true
+      voice:
+        description: 'Giong cho toan bo bai giang (bo qua khi thu_giong)'
+        type: choice
+        options:
+          - 'Trúc Ly'
+          - 'Mai Anh'
+        default: 'Trúc Ly'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: geo6-voice
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      GEO_PHASE: ${{ inputs.phase }}
+      GEO_VOICE: ${{ inputs.voice }}
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cai dat mo hinh giong doc
+        run: |
+          python -m pip install --disable-pip-version-check 'vieneu==3.9.2'
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Tao am thanh
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import json, re, os, subprocess, tempfile, base64
+          from collections import defaultdict
+          import numpy as np
+          from vieneu import Vieneu
+
+          source = Path('Dia_li_6_Bai_1_den_30.html')
+          src = source.read_text(encoding='utf-8')
+          sha = subprocess.check_output(['git','hash-object',str(source)],text=True).strip()
+          if sha != 'f45e35782743a6b8b870400b9e8286be9a9dd2e8':
+              raise RuntimeError('Tep HTML goc da thay doi. Dung de bao ve ban moi; gui anh loi cho tro ly.')
+          data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',src,re.S).group(1))
+          assert len(data)==30
+          out = Path('geo6-output')
+          out.mkdir()
+          phase = os.environ['GEO_PHASE']
+          selected_voice = os.environ['GEO_VOICE']
+          assert phase in ('thu_giong','tao_toan_bo')
+          assert selected_voice in ('Trúc Ly','Mai Anh')
+          manifest=[]
+          for d in data:
+           texts=[d['warm'][0],*[s['narr'] or '. '.join(s['bullets']) for s in d['sections']],d['practice']['text'],'Các em hãy ghi nhớ. '+'. '.join(d['summary']),d['apply']]
+           for i,t in enumerate(texts,1):
+            t=re.sub(r'\.{2,}', '.', t)
+            for a,b in [('°C',' độ C '),('km²',' ki-lô-mét vuông '),('km',' ki-lô-mét '),('mm',' mi-li-mét '),('cm',' xăng-ti-mét '),('‰',' phần nghìn '),('%',' phần trăm '),('→',', sau đó ')]:t=t.replace(a,b)
+            manifest.append({'id':f'{d["id"]:02}-{i:02}','chapter':d['chapter'],'text':re.sub(r'\s+',' ',t).strip()})
+          assert len(manifest)==224 and len({x['id'] for x in manifest})==224
+
+          def run(*args):
+              subprocess.run(args,check=True)
+
+          def render(tts, row, voice, mp3):
+              print(f'[{voice}] {row["id"]}',flush=True)
+              with tempfile.TemporaryDirectory() as tmp:
+                  wav = Path(tmp)/'speech.wav'
+                  audio = tts.infer(row['text'],voice=voice)
+                  a = np.asarray(audio)
+                  if not a.size or not np.isfinite(a).all() or np.max(np.abs(a)) < 0.0001:
+                      raise RuntimeError('Am thanh rong/loi: '+row['id'])
+                  tts.save(audio,str(wav))
+                  run('ffmpeg','-v','error','-y','-i',str(wav),'-ac','1','-ar','24000','-b:a','64k',str(mp3))
+                  duration = float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(mp3)],text=True))
+                  if duration < 0.5 or duration > 180:
+                      raise RuntimeError(f'Thoi luong bat thuong: {row["id"]}, {duration}')
+
+          # Load public model on the GitHub CPU runner; no paid TTS API.
+          tts = Vieneu(backend='onnx',precision='fp32')
+          if phase == 'thu_giong':
+              for voice, slug in [('Trúc Ly','Truc_Ly'),('Mai Anh','Mai_Anh')]:
+                  for row in manifest:
+                      if row['id'] in ('01-02','01-03'):
+                          render(tts,row,voice,out/f'{slug}_Bai_{row["id"]}.mp3')
+              assert len(list(out.glob('*.mp3')))==4
+              print('Hoan thanh 4 mau thu. Chua sua hoc lieu.')
+              raise SystemExit(0)
+
+          # Full generation: prepare the revised HTML in a separate output folder.
+          def replace(a,b):
+           global src
+           assert src.count(a)==1,(a[:120],src.count(a));src=src.replace(a,b)
+          replace('<label>Giọng đọc <select id="voice"></select></label>','<audio id="geoVoiceAudio" preload="none" hidden></audio>')
+          replace('function stop(){voiceJob++;playingAll=false;try{speechSynthesis.cancel()}catch{};$(\'deckPause\').textContent=\'Ⅱ Tạm dừng\';}', '''const geoAudio=$('geoVoiceAudio'), geoPacks=new Map();window.GEO6_AUDIO=window.GEO6_AUDIO||{};
+          function geoAudioId(){return String(active.id).padStart(2,'0')+'-'+String(page+1).padStart(2,'0')}
+          function geoLoad(ch){if(window.GEO6_AUDIO[ch])return Promise.resolve(window.GEO6_AUDIO[ch]);if(geoPacks.has(ch))return geoPacks.get(ch);let p=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='geo6-giong-chuong-'+ch+'.js';s.onload=()=>window.GEO6_AUDIO[ch]?resolve(window.GEO6_AUDIO[ch]):reject(new Error('Thiếu dữ liệu âm thanh'));s.onerror=()=>{s.remove();reject(new Error('Không tải được âm thanh'))};document.head.append(s)});geoPacks.set(ch,p);p.catch(()=>geoPacks.delete(ch));return p}
+          function stop(){voiceJob++;playingAll=false;geoAudio.onended=geoAudio.onerror=null;geoAudio.pause();geoAudio.removeAttribute('src');geoAudio.load();$('deckPause').textContent='Ⅱ Tạm dừng';}''')
+          a=src.index('function refreshVoices(){');b=src.index('function figureVisual',a)
+          src=src[:a]+'''function refreshAudio(){const ch=active.chapter,id=geoAudioId(),job=voiceJob;const available=!!window.GEO6_AUDIO[ch]?.[id];$('deckSpeak').disabled=$('deckAll').disabled=!available;if(available){readout('');return}readout('Đang tải lời giảng…');geoLoad(ch).then(pack=>{if(job!==voiceJob||geoAudioId()!==id||!deck.open)return;let ok=!!pack[id];$('deckSpeak').disabled=$('deckAll').disabled=!ok;readout(ok?'':'Chưa có tệp lời giảng.');}).catch(()=>{if(job!==voiceJob||geoAudioId()!==id||!deck.open)return;readout('Không tải được lời giảng. Kiểm tra kết nối và mở lại bài.');$('transcript').open=true;});}
+          '''+src[b:]
+          replace('refreshVoices()}\nfunction go','refreshAudio()}\nfunction go')
+          a=src.index('function play(all=false){');b=src.index("$('startLearn').onclick",a)
+          src=src[:a]+'''function play(all=false){let s=slideData()[page];const source=window.GEO6_AUDIO[active.chapter]?.[geoAudioId()];if(!source){refreshAudio();return}stop();playingAll=all;const job=voiceJob;if(mode==='teacher'){revealed=s.bullets.length;[...$('slideBullets').children].forEach(li=>li.hidden=false);$('reveal').disabled=true}geoAudio.src='data:audio/mpeg;base64,'+source;geoAudio.playbackRate=+$('rate').value;geoAudio.onended=()=>{if(job!==voiceJob)return;readout('Đã nghe xong.');if(playingAll&&page<slideData().length-1)go(page+1,true);else playingAll=false};const fail=()=>{if(job!==voiceJob)return;playingAll=false;readout('Không phát được lời giảng. Hãy bấm Nghe mục này để thử lại.');$('transcript').open=true};geoAudio.onerror=fail;readout('Đang đọc…');geoAudio.play().catch(fail)}
+          '''+src[b:]
+          a=src.index("$('rate').onchange=");b=src.index("$('full').onclick",a)
+          src=src[:a]+'''$('rate').onchange=()=>{ratePref=$('rate').value;geoAudio.playbackRate=+ratePref;try{localStorage.setItem('geo6-rate',ratePref)}catch{}};$('deckPause').onclick=()=>{if(!geoAudio.getAttribute('src')||geoAudio.ended)return;if(geoAudio.paused){geoAudio.play().then(()=>{$('deckPause').textContent='Ⅱ Tạm dừng';readout('Đang đọc…')}).catch(()=>readout('Hãy bấm Nghe mục này để phát lại.'))}else{geoAudio.pause();$('deckPause').textContent='▶ Tiếp tục';readout('Đã tạm dừng.')}};'''+src[b:]
+          # fullscreen: documentElement is not a dialog (browser API restrictions)
+          replace("else deck.requestFullscreen?.().catch(()=>readout('Trình duyệt chưa cho phép toàn màn hình.'))","else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>readout('Có thể dùng chế độ toàn màn hình của trình duyệt.'));else readout('Có thể dùng chế độ toàn màn hình của trình duyệt.')")
+          assert "speechSynthesis" not in src,src.count('speechSynthesis')
+          (out/'Dia_li_6_Bai_1_den_30.html').write_text(src,encoding='utf-8')
+
+          packs = defaultdict(dict)
+          with tempfile.TemporaryDirectory() as tmp:
+              mp3 = Path(tmp)/'speech.mp3'
+              for i,row in enumerate(manifest,1):
+                  print(f'{i}/224',flush=True)
+                  render(tts,row,selected_voice,mp3)
+                  packs[row['chapter']][row['id']] = base64.b64encode(mp3.read_bytes()).decode('ascii')
+          assert set(packs)==set(range(1,8))
+          assert sum(len(p) for p in packs.values())==224
+          for ch,pack in sorted(packs.items()):
+              p=out/f'geo6-giong-chuong-{ch}.js'
+              p.write_text('window.GEO6_AUDIO=window.GEO6_AUDIO||{};window.GEO6_AUDIO['+str(ch)+']='+json.dumps(pack,separators=(',',':'))+';\n',encoding='utf-8')
+              assert p.stat().st_size < 24*1024*1024
+          assert len(list(out.iterdir()))==8
+          print('Hoan thanh: 30 bai, 224 doan, 7 goi am thanh va 1 HTML.')
+          PYTHON
+      - name: Tai ket qua
+        uses: actions/upload-artifact@v4
+        with:
+          name: GEO6-${{ inputs.phase }}
+          path: geo6-output/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
