@@ -119,20 +119,22 @@ function display(){
  el('g7zoom').hidden=true;
  if(el('g7zoomOpen'))el('g7zoomOpen').onclick=()=>{let f=el('g7figure');el('g7zoomImg').src=f.src;el('g7zoomImg').alt=f.alt;el('g7zoom').hidden=false;el('g7zoomClose').focus()};
  sync();
+ if(mode==='teacher')status('Có thể đọc ngay · Lời giảng có cả đáp án.');
  getPack(manifest[(n-1)*8+index].group).then(()=>{});
 }
 function sync(){
  const ready=mode==='student'||reveal>=page().a.length;
  el('g7reveal').disabled=ready;
  el('g7reveal').textContent=ready?'Đã hiện hết':reveal===0?'Hiện đáp án':'Hiện ý tiếp';
- el('g7play').disabled=!ready||loading;el('g7detail').disabled=!ready;
- if(!ready)status('Hiện từng ý trước khi đọc lời giảng.');
+ el('g7play').disabled=loading;el('g7detail').disabled=false;
+ el('g7play').title=!ready?'Lời giảng có cả đáp án; giáo viên chọn thời điểm đọc.':'Đọc lời giảng của trang';
+ el('g7detail').title=!ready?'Lời giảng đầy đủ có cả đáp án.':'Xem lời giảng của trang';
 }
 function nextAnswer(){
  if(mode!=='teacher'||reveal>=page().a.length)return;
  const answers=el('g7body').querySelectorAll('[data-answer]');answers.forEach(a=>a.classList.remove('latest'));
  const target=answers[reveal++];target.hidden=false;target.classList.add('latest');sync();
- if(reveal>=page().a.length)status('Đã hiện hết · Có thể đọc bài giảng.');
+ if(reveal>=page().a.length&&!audio&&!speech&&!loading)status('Đã hiện hết · Có thể đọc bài giảng.');
  if(target.getBoundingClientRect().bottom>el('g7body').getBoundingClientRect().bottom)target.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function stop(reset=true){
@@ -158,7 +160,6 @@ function ended(my){
  if(continuous&&mode==='student'&&index<pages().length-1){go(index+1,true);el('g7continuous').textContent='Đang nghe liên tục';play()}else {continuous=false;el('g7continuous').textContent='Nghe liên tục'}
 }
 async function play(){
- if(mode==='teacher'&&reveal<page().a.length)return;
  if(loading)return;
  if(audio){if(audio.paused){try{await audio.play();el('g7play').textContent='Ⅱ Tạm dừng'}catch(e){status('Hãy thử nhấn đọc lại.')}}else{audio.pause();el('g7play').textContent='▶ Tiếp tục'}return}
  if(speech){if(window.speechSynthesis.paused){window.speechSynthesis.resume();el('g7play').textContent='Ⅱ Tạm dừng'}else{window.speechSynthesis.pause();el('g7play').textContent='▶ Tiếp tục'}return}
@@ -178,7 +179,7 @@ el('g7continuous').onclick=()=>{if(continuous){stop();status('Đã dừng.');syn
 el('g7stop').onclick=()=>{stop();status('Đã dừng.');sync()};
 el('g7speed').onchange=()=>{if(audio)audio.playbackRate=Number(el('g7speed').value);if(speech){stop();play()}};
 el('g7nums').onclick=e=>{let b=e.target.closest('[data-page]');if(b)go(+b.dataset.page)};
-el('g7detail').onclick=()=>{if(mode==='teacher'&&reveal<page().a.length)return;const box=el('g7details');box.hidden=!box.hidden;box.innerHTML='<strong>Lời giảng của trang</strong><p>'+h(manifest[(n-1)*8+index].text)+'</p>';el('g7detail').textContent=box.hidden?'Chi tiết lời giảng':'Ẩn lời giảng'};
+el('g7detail').onclick=()=>{const box=el('g7details');box.hidden=!box.hidden;box.innerHTML='<strong>Lời giảng của trang</strong><p>'+h(manifest[(n-1)*8+index].text)+'</p>';el('g7detail').textContent=box.hidden?'Chi tiết lời giảng':'Ẩn lời giảng'};
 el('g7zoomClose').onclick=()=>{el('g7zoom').hidden=true;el('g7zoomOpen')?.focus()};
 function close(){stop();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});dlg.close();document.body.style.overflow=''}
 el('g7exit').onclick=close;dlg.addEventListener('close',()=>{stop();document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
