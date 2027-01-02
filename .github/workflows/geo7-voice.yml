@@ -1,0 +1,85 @@
+name: GEO 7 - Tao giong doc Mai Anh
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: geo7-voice
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cai dat mo hinh giong doc
+        run: |
+          python -m pip install --disable-pip-version-check 'vieneu==3.9.2'
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Tao 168 doan am thanh Mai Anh
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import json, re, subprocess, tempfile, base64
+          from collections import defaultdict
+          import numpy as np
+          from vieneu import Vieneu
+          source = Path('Dia_li_7_Bai_1_den_19_va_2_chu_de.html')
+          src = source.read_text(encoding='utf-8')
+          match = re.search(r'<script id="geo7audioManifest" type="application/json">(.*?)</script>',src,re.S)
+          if not match:
+              raise RuntimeError('Hay cap nhat tep HTML khoi 7 moi truoc khi chay.')
+          rows = json.loads(match.group(1))
+          expected = {f'{n:02}-{i:02}' for n in range(1,22) for i in range(1,9)}
+          assert len(rows)==168 and {r['id'] for r in rows}==expected
+          assert all(r['group']==(int(r['id'][:2])-1)//3+1 and 0<len(r['text'])<3000 for r in rows)
+          out = Path('geo7-output')
+          out.mkdir()
+          tts = Vieneu(backend='onnx',precision='fp32')
+          packs = defaultdict(dict)
+          with tempfile.TemporaryDirectory() as tmp:
+              wav=Path(tmp)/'speech.wav'
+              mp3=Path(tmp)/'speech.mp3'
+              for i,r in enumerate(rows,1):
+                  print(f'{i}/168 [Mai Anh] {r["id"]}',flush=True)
+                  t = r['text']
+                  for a,b in [('°C',' độ C '),('km²',' ki-lô-mét vuông '),('km',' ki-lô-mét '),('mm',' mi-li-mét '),('‰',' phần nghìn '),('%',' phần trăm '),('→',', sau đó '),('GDP/người','GDP trên đầu người'),('GDP','G Đê Pê')]:
+                      t=t.replace(a,b)
+                  t=re.sub(r'\s+',' ',t).strip()
+                  audio=tts.infer(t,voice='Mai Anh')
+                  a=np.asarray(audio)
+                  if not a.size or not np.isfinite(a).all() or np.max(np.abs(a))<0.0001:
+                      raise RuntimeError('Am thanh rong/loi: '+r['id'])
+                  tts.save(audio,str(wav))
+                  subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-ac','1','-ar','24000','-b:a','64k',str(mp3)],check=True)
+                  duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(mp3)],text=True))
+                  if not 0.5<=duration<=180:
+                      raise RuntimeError(f'Thoi luong bat thuong: {r["id"]} {duration}')
+                  packs[r['group']][r['id']]=base64.b64encode(mp3.read_bytes()).decode('ascii')
+              assert set(packs)==set(range(1,8)) and all(len(p)==24 for p in packs.values())
+              for group,pack in sorted(packs.items()):
+                  p=out/f'geo7-giong-nhom-{group}.js'
+                  p.write_text('window.GEO7_AUDIO=window.GEO7_AUDIO||{};window.GEO7_AUDIO['+str(group)+']='+json.dumps(pack,separators=(',',':'))+';\n',encoding='utf-8')
+                  assert p.stat().st_size<24*1024*1024, 'File qua lon de upload bang trinh duyet'
+          print('Hoan thanh 168 doan, 7 goi am thanh. Khong sua HTML, khong commit tu dong.')
+          PYTHON
+      - name: Tai ket qua
+        uses: actions/upload-artifact@v4
+        with:
+          name: GEO7-Mai-Anh
+          path: geo7-output/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
